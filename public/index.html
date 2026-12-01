@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QUANTUM // Quantum Computing Circuit Studio & Simulator</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="app">
+    <!-- Top Bar -->
+    <header id="top-bar">
+      <div class="brand">
+        <span class="atom-core"></span>
+        <div class="titles">
+          <h1>QUANTUM CIRCUIT STUDIO</h1>
+          <span class="sub">INTERACTIVE QUBIT GATE SIMULATOR & STATEVECTOR VISUALIZER</span>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="qubit-selector">
+          <label for="select-qubits">QUBITS:</label>
+          <select id="select-qubits">
+            <option value="2" selected>2 Qubits</option>
+            <option value="3">3 Qubits</option>
+            <option value="4">4 Qubits</option>
+          </select>
+        </div>
+        <button id="btn-run" class="btn primary-btn">⚡ SIMULATE</button>
+        <button id="btn-clear" class="btn danger-btn">🗑️ CLEAR</button>
+        <button id="btn-presets" class="btn secondary-btn">ALGORITHMS</button>
+        <button id="btn-qasm" class="btn accent-btn">📜 OPENQASM</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main id="workspace">
+      <!-- Left Gate Palette -->
+      <aside id="gate-palette">
+        <h3>GATE TOOLBOX</h3>
+        <p class="section-hint">Select a gate, then click on the circuit grid wire to place it.</p>
+
+        <div class="gate-category">
+          <span class="cat-title">SINGLE QUBIT GATES</span>
+          <div class="gates-grid">
+            <button class="gate-btn active" data-gate="H" title="Hadamard: Creates equal superposition">H</button>
+            <button class="gate-btn" data-gate="X" title="Pauli-X: Bit flip (NOT gate)">X</button>
+            <button class="gate-btn" data-gate="Y" title="Pauli-Y: Bit + phase flip">Y</button>
+            <button class="gate-btn" data-gate="Z" title="Pauli-Z: Phase flip (π)">Z</button>
+            <button class="gate-btn" data-gate="S" title="Phase Gate (S): π/2 rotation">S</button>
+            <button class="gate-btn" data-gate="T" title="T Gate: π/4 phase rotation">T</button>
+          </div>
+        </div>
+
+        <div class="gate-category">
+          <span class="cat-title">MULTI-QUBIT GATES</span>
+          <div class="gates-grid">
+            <button class="gate-btn" data-gate="CNOT" title="Controlled-NOT: Entangles two qubits">CNOT</button>
+            <button class="gate-btn" data-gate="CZ" title="Controlled-Z: Entangled phase flip">CZ</button>
+            <button class="gate-btn" data-gate="SWAP" title="SWAP: Exchanges state of two qubits">SWAP</button>
+          </div>
+        </div>
+
+        <div class="gate-category">
+          <span class="cat-title">INTERACTION</span>
+          <button class="gate-btn delete-tool" data-gate="ERASE" title="Eraser tool: Remove gate">🧹 ERASE GATE</button>
+        </div>
+
+        <!-- Selected Gate Inspector -->
+        <div class="gate-inspector">
+          <h4 id="inspect-title">H (Hadamard Gate)</h4>
+          <p id="inspect-desc">Transforms basis state |0⟩ into equal superposition (|0⟩+|1⟩)/√2. Creates quantum interference.</p>
+          <div class="matrix-preview" id="inspect-matrix">
+            [ 1/√2   1/√2 ]<br>
+            [ 1/√2  -1/√2 ]
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Circuit Grid & Statevector -->
+      <section id="center-stage">
+        <!-- Circuit Diagram Grid -->
+        <div id="circuit-container">
+          <div class="circuit-header">
+            <h3>QUANTUM CIRCUIT WIREBOARD</h3>
+            <span class="step-counter" id="step-info">Time Steps: 8</span>
+          </div>
+          <div id="circuit-board">
+            <!-- Dynamically populated circuit rows -->
+          </div>
+        </div>
+
+        <!-- Bottom Statevector & Probability Distribution -->
+        <div id="statevector-container">
+          <div class="sv-header">
+            <h3>STATEVECTOR AMPLITUDES & PROBABILITIES</h3>
+            <span class="quantum-badge" id="entanglement-badge">Entangled State Active</span>
+          </div>
+          <div id="basis-bars">
+            <!-- Dynamically populated basis probability bars -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Telemetry & Bloch Sphere -->
+      <aside id="telemetry-panel">
+        <div class="panel-section">
+          <h3>BLOCH SPHERE (Q0)</h3>
+          <p class="section-hint">3D geometric representation of pure single-qubit quantum state.</p>
+          <div class="bloch-wrapper">
+            <canvas id="bloch-canvas" width="220" height="220"></canvas>
+          </div>
+          <div class="bloch-coords">
+            <span>θ: <strong id="bloch-theta">0.0°</strong></span>
+            <span>φ: <strong id="bloch-phi">0.0°</strong></span>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h3>SHOT MEASUREMENT SAMPLER</h3>
+          <span class="sub-label">1,024 Monte Carlo Simulated Shots</span>
+          <div id="shot-bars" class="shot-histogram">
+            <!-- Shot bars -->
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Algorithms Presets Modal -->
+    <div id="modal-presets" class="modal-overlay">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2>QUANTUM ALGORITHMS & PROTOCOLS</h2>
+          <button id="btn-close-presets" class="btn-close">×</button>
+        </div>
+        <div class="preset-items">
+          <div class="p-item" data-preset="bell_state">
+            <h3>BELL STATE (|Φ⁺⟩)</h3>
+            <p>Maximally entangled 2-qubit Einstein-Podolsky-Rosen pair showing quantum non-locality.</p>
+          </div>
+          <div class="p-item" data-preset="ghz_state">
+            <h3>GHZ 3-QUBIT ENTANGLEMENT</h3>
+            <p>Greenberger-Horne-Zeilinger state demonstrating macroscopic entanglement.</p>
+          </div>
+          <div class="p-item" data-preset="superdense_coding">
+            <h3>SUPERDENSE CODING</h3>
+            <p>Transfers 2 classical bits through a quantum channel using only 1 physical qubit.</p>
+          </div>
+          <div class="p-item" data-preset="quantum_teleportation">
+            <h3>QUANTUM TELEPORTATION</h3>
+            <p>Full protocol transmitting an arbitrary quantum state using entanglement and classical bits.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OpenQASM Modal -->
+    <div id="modal-qasm" class="modal-overlay">
+      <div class="modal-card wide-card">
+        <div class="modal-head">
+          <h2>EXPORT OPENQASM 2.0 (IBM QISKIT READY)</h2>
+          <button id="btn-close-qasm" class="btn-close">×</button>
+        </div>
+        <textarea id="qasm-code" readonly spellcheck="false"></textarea>
+        <div class="modal-foot">
+          <button id="btn-copy-qasm" class="btn primary-btn">📋 COPY OPENQASM CODE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="quantum-engine.js"></script>
+</body>
+</html>
